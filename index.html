@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Какой ты математик?</title>
+  <!-- Подключаем шрифты для стиля "Мягкой математики" -->
+  <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: #f8f4f0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    /* Основной контейнер теста */
+    .test-wrapper {
+      max-width: 820px;
+      width: 100%;
+      background: #ffffff;
+      border-radius: 40px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.10);
+      padding: 30px 30px 20px;
+      position: relative;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    /* ----- РЕКЛАМНЫЙ ФОН (не мешает восприятию) ----- */
+    .test-wrapper::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-image: 
+        /* Логотип VK в левом верхнем углу (полупрозрачный) */
+        radial-gradient(circle at 8% 8%, rgba(0, 100, 200, 0.06) 0%, transparent 25%),
+        /* Ссылка на сообщество в правом верхнем углу */
+        radial-gradient(circle at 92% 8%, rgba(108, 92, 231, 0.06) 0%, transparent 25%),
+        /* Призыв к Марии Абрамовой в правом нижнем углу */
+        radial-gradient(circle at 92% 92%, rgba(253, 121, 168, 0.06) 0%, transparent 25%),
+        /* Подготовка к ОГЭ/ЕГЭ в левом нижнем углу */
+        radial-gradient(circle at 8% 92%, rgba(0, 184, 148, 0.06) 0%, transparent 25%);
+      pointer-events: none; /* Чтобы не мешать кликам по кнопкам */
+      z-index: 0;
+    }
+
+    /* Текст рекламных вставок поверх фона, но под контентом */
+    .ad-bg-text {
+      position: absolute;
+      font-family: 'Comfortaa', cursive;
+      font-weight: 700;
+      font-size: 12px;
+      color: rgba(108, 92, 231, 0.15);
+      pointer-events: none;
+      z-index: 0;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      line-height: 1.4;
+      text-align: center;
+    }
+
+    .ad-bg-text.top-left {
+      top: 20px;
+      left: 20px;
+      text-align: left;
+      font-size: 11px;
+      color: rgba(44, 62, 80, 0.10);
+    }
+    .ad-bg-text.top-right {
+      top: 20px;
+      right: 20px;
+      text-align: right;
+      font-size: 11px;
+      color: rgba(108, 92, 231, 0.12);
+    }
+    .ad-bg-text.bottom-left {
+      bottom: 20px;
+      left: 20px;
+      text-align: left;
+      font-size: 11px;
+      color: rgba(0, 184, 148, 0.12);
+    }
+    .ad-bg-text.bottom-right {
+      bottom: 20px;
+      right: 20px;
+      text-align: right;
+      font-size: 11px;
+      color: rgba(253, 121, 168, 0.12);
+    }
+
+    /* Контент теста поверх фона */
+    .test-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Заголовок */
+    h1 {
+      font-family: 'Comfortaa', cursive;
+      font-size: 32px;
+      text-align: center;
+      background: linear-gradient(135deg, #6c5ce7, #fd79a8, #00b894);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 4px;
+      animation: float 4s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .subhead {
+      text-align: center;
+      font-size: 18px;
+      color: #636e72;
+      margin-bottom: 28px;
+    }
+
+    /* Прогресс-бар */
+    .progress-wrap {
+      background: #f1f2f6;
+      height: 10px;
+      border-radius: 20px;
+      margin-bottom: 30px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #6c5ce7, #fd79a8, #00b894);
+      border-radius: 20px;
+      transition: width 0.5s ease;
+    }
+
+    /* Карточка вопроса */
+    .question-card {
+      display: none;
+      animation: fadeSlide 0.4s ease;
+    }
+
+    .question-card.active {
+      display: block;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .question-number {
+      font-weight: 700;
+      color: #6c5ce7;
+      font-size: 14px;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+    }
+
+    .question-text {
+      font-size: 22px;
+      font-weight: 700;
+      color: #2d3436;
+      margin-bottom: 24px;
+      line-height: 1.4;
+    }
+
+    /* Варианты ответов */
+    .options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .options {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .option-btn {
+      background: #f8f9fa;
+      border: 2px solid #e9ecef;
+      border-radius: 16px;
+      padding: 16px 18px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      color: #2d3436;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .option-btn:hover {
+      background: #f0edff;
+      border-color: #6c5ce7;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(108, 92, 231, 0.15);
+    }
+
+    .option-btn .emoji {
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+
+    .option-btn .label {
+      font-size: 14px;
+      font-weight: 400;
+      color: #636e72;
+      display: block;
+    }
+
+    .option-btn.selected {
+      border-color: #6c5ce7;
+      background: #f0edff;
+    }
+
+    /* Навигация */
+    .nav-row {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 30px;
+      align-items: center;
+    }
+
+    .btn {
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: 16px;
+      padding: 12px 28px;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+      color: #fff;
+      box-shadow: 0 8px 24px rgba(108, 92, 231, 0.3);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 32px rgba(108, 92, 231, 0.4);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .btn-secondary {
+      background: #e9ecef;
+      color: #2d3436;
+    }
+
+    .btn-secondary:hover {
+      background: #dde1e6;
+    }
+
+    /* Карточка результата */
+    .result-card {
+      display: none;
+      text-align: center;
+      animation: fadeSlide 0.6s ease;
+    }
+
+    .result-card.show {
+      display: block;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      padding: 12px 30px;
+      border-radius: 60px;
+      font-weight: 700;
+      font-size: 20px;
+      margin-bottom: 20px;
+      color: #fff;
+    }
+
+    .hero-emoji-big {
+      font-size: 80px;
+      display: block;
+      margin: 10px 0;
+    }
+
+    .hero-name {
+      font-family: 'Comfortaa', cursive;
+      font-size: 36px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .hero-motto {
+      font-size: 18px;
+      font-style: italic;
+      color: #636e72;
+      margin-bottom: 20px;
+    }
+
+    .hero-description {
+      font-size: 18px;
+      line-height: 1.7;
+      max-width: 600px;
+      margin: 0 auto 16px;
+      color: #2d3436;
+    }
+
+    .hero-superpower {
+      display: inline-block;
+      background: #f1f2f6;
+      padding: 8px 20px;
+      border-radius: 30px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .hero-advice {
+      background: #f8f9fa;
+      border-left: 6px solid #6c5ce7;
+      padding: 16px 20px;
+      border-radius: 12px;
+      text-align: left;
+      max-width: 500px;
+      margin: 16px auto;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    .hero-advice strong {
+      color: #6c5ce7;
+    }
+
+    .result-actions {
+      margin-top: 25px;
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-restart {
+      background: #00b894;
+      color: white;
+      box-shadow: 0 8px 24px rgba(0, 184, 148, 0.3);
+    }
+
+    .btn-restart:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 32px rgba(0, 184, 148, 0.4);
+    }
+
+    /* Рекламный блок внизу (ненавязчивый) */
+    .ad-footer {
+      margin-top: 30px;
+      padding: 12px 20px;
+      border-top: 2px dashed #e9ecef;
+      text-align: center;
+      font-size: 14px;
+      color: #636e72;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 12px 20px;
+    }
+
+    .ad-footer a {
+      color: #6c5ce7;
+      font-weight: 700;
+      text-decoration: none;
+      transition: color 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ad-footer a:hover {
+      color: #fd79a8;
+      text-decoration: underline;
+    }
+
+    .ad-footer .divider {
+      color: #dfe6e9;
+      font-weight: 300;
+    }
+
+    @media (max-width: 480px) {
+      .test-wrapper {
+        padding: 20px;
+      }
+      h1 {
+        font-size: 26px;
+      }
+      .question-text {
+        font-size: 19px;
+      }
+      .option-btn {
+        padding: 14px 16px;
+        font-size: 15px;
+      }
+      .nav-row {
+        flex-wrap: wrap;
+        gap: 12px;
+        justify-content: center;
+      }
+      .btn {
+        padding: 10px 20px;
+        font-size: 14px;
+      }
+      .ad-footer {
+        flex-direction: column;
+        gap: 8px;
+      }
+      .ad-bg-text {
+        display: none; /* на мобилках убираем фоновый текст, чтобы не мешал */
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="test-wrapper">
+
+  <!-- ===== ФОНОВЫЕ РЕКЛАМНЫЕ ВСТАВКИ (полупрозрачные, не мешают) ===== -->
+  <div class="ad-bg-text top-left">
+    📚 ОГЭ • ЕГЭ • ОЛИМПИАДЫ<br>1–4 классы
+  </div>
+  <div class="ad-bg-text top-right">
+    ✨ МЯГКАЯ МАТЕМАТИКА ✨<br>Умным быть круто!
+  </div>
+  <div class="ad-bg-text bottom-left">
+    👩‍🏫 МАРИЯ АБРАМОВА<br>@smartskillsmaria
+  </div>
+  <div class="ad-bg-text bottom-right">
+    💬 VK.COM/SMARTSKILLSMARIA<br>ПОДПИСЫВАЙСЯ!
+  </div>
+
+  <!-- ===== ОСНОВНОЙ КОНТЕНТ ===== -->
+  <div class="test-content">
+
+    <h1>🧮 Какой ты математик?</h1>
+    <p class="subhead">Ответь на 10 вопросов и узнай свой стиль мышления!</p>
+
+    <!-- Прогресс -->
+    <div class="progress-wrap">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <!-- Контейнер для вопросов -->
+    <div id="questionsContainer"></div>
+
+    <!-- Навигация -->
+    <div class="nav-row" id="navRow">
+      <button class="btn btn-secondary" id="prevBtn" disabled>← Назад</button>
+      <span id="stepIndicator" style="font-weight:600; color:#636e72;">1 / 10</span>
+      <button class="btn btn-primary" id="nextBtn">Далее →</button>
+    </div>
+
+    <!-- Результат -->
+    <div class="result-card" id="resultCard">
+      <div id="resultContent"></div>
+      <div class="result-actions">
+        <button class="btn btn-restart" id="restartBtn">🔄 Пройти заново</button>
+      </div>
+    </div>
+
+    <!-- ===== НЕНАВЯЗЧИВЫЙ РЕКЛАМНЫЙ ФУТЕР ===== -->
+    <div class="ad-footer">
+      <span>🎯 Готовим к ОГЭ, ЕГЭ и олимпиадам (1–4 кл) в <strong>«Мягкой математике»</strong></span>
+      <span class="divider">|</span>
+      <a href="https://vk.com/smartskillsmaria" target="_blank" rel="noopener noreferrer">
+        📲 Подписывайся в VK
+      </a>
+      <span class="divider">|</span>
+      <a href="https://vk.com/im/convo/-229273902?entrypoint=community_page&tab=all" target="_blank" rel="noopener noreferrer">
+        💬 Написать Марии Абрамовой
+      </a>
+    </div>
+
+  </div><!-- /test-content -->
+</div><!-- /test-wrapper -->
+
+<script>
+  // ============================================================
+  //  ДАННЫЕ: герои (архетипы) и вопросы
+  // ============================================================
+
+  const heroes = {
+    detective: {
+      id: 'detective',
+      name: 'Математический детектив',
+      emoji: '🕵️',
+      color: '#0984e3',
+      bg: '#e0f2ff',
+      description: 'Ты ищешь закономерности, любишь головоломки и тайны чисел. Твой девиз: «Всё имеет свою причину!»',
+      superpower: 'Находить скрытые правила и связи',
+      motto: '«Всё имеет свою закономерность!»',
+      advice: 'Продолжай исследовать! Математика полна тайн, и ты — тот, кто может их раскрыть.'
+    },
+    artist: {
+      id: 'artist',
+      name: 'Математический художник',
+      emoji: '🎨',
+      color: '#fd79a8',
+      bg: '#ffe4ef',
+      description: 'Ты видишь красоту в формах, графиках и симметрии. Твой девиз: «Красота — в каждой формуле!»',
+      superpower: 'Превращать формулы в картины',
+      motto: '«Красота — в каждой формуле!»',
+      advice: 'Изучай геометрию, фракталы, мозаики. Твоё чувство прекрасного поможет тебе видеть математику там, где другие видят скучные числа.'
+    },
+    strategist: {
+      id: 'strategist',
+      name: 'Математический стратег',
+      emoji: '♟️',
+      color: '#00b894',
+      bg: '#dffff7',
+      description: 'Ты строишь алгоритмы, любишь порядок и план. Твой девиз: «План — половина успеха!»',
+      superpower: 'Строить чёткие планы решений',
+      motto: '«План — половина успеха!»',
+      advice: 'Изучай информатику, комбинаторику и теорию игр. Твоё стратегическое мышление поможет тебе в любой области.'
+    },
+    experimenter: {
+      id: 'experimenter',
+      name: 'Математический экспериментатор',
+      emoji: '🔬',
+      color: '#fdcb6e',
+      bg: '#fff9e6',
+      description: 'Ты пробуешь, ошибаешься и ищешь новые пути. Твой девиз: «Ошибка — это шаг к открытию!»',
+      superpower: 'Не бояться пробовать новое',
+      motto: '«Ошибка — это шаг к открытию!»',
+      advice: 'Изучай статистику, теорию вероятностей, занимайся проектными задачами. Твоя смелость поможет тебе делать открытия.'
+    },
+    storyteller: {
+      id: 'storyteller',
+      name: 'Математический рассказчик',
+      emoji: '📖',
+      color: '#6c5ce7',
+      bg: '#f0edff',
+      description: 'Ты объясняешь математику через истории и примеры. Твой девиз: «Понять и объяснить — вот что важно!»',
+      superpower: 'Делать сложное понятным',
+      motto: '«Понять и объяснить — вот что важно!»',
+      advice: 'Пробуй себя в роли учителя, пиши математические сказки или создавай видеоуроки. Твой талант объяснять — это дар!'
+    },
+    builder: {
+      id: 'builder',
+      name: 'Математический строитель',
+      emoji: '🏗️',
+      color: '#e17055',
+      bg: '#ffe8e1',
+      description: 'Ты применяешь математику в жизни: измеряешь, строишь, считаешь. Твой девиз: «Математика — вокруг нас!»',
+      superpower: 'Строить из чисел и фигур',
+      motto: '«Математика — вокруг нас!»',
+      advice: 'Изучай инженерию, архитектуру, экономику. Твоя практичность поможет тебе создавать полезные вещи.'
+    }
+  };
+
+  // Гибкий герой (если несколько стилей набрали одинаково)
+  const flexibleHero = {
+    id: 'flexible',
+    name: 'Гибкий математик',
+    emoji: '🌟',
+    color: '#fdcb6e',
+    bg: '#fff9e6',
+    description: 'В тебе сочетаются разные стили. Ты умеешь адаптироваться и использовать разные подходы.',
+    superpower: 'Гибкость и адаптивность',
+    motto: '«Я — многогранный математик!»',
+    advice: 'Продолжай развивать все свои стороны! Ты сможешь найти свой уникальный путь в математике.'
+  };
+
+  const questions = [
+    {
+      text: 'Что тебе больше всего нравится в математике?',
+      options: [
+        { text: 'Искать закономерности и разгадывать шифры', hero: 'detective' },
+        { text: 'Рисовать фигуры, графики, симметричные узоры', hero: 'artist' },
+        { text: 'Составлять план решения и действовать по шагам', hero: 'strategist' },
+        { text: 'Пробовать разные способы, даже если ошибаюсь', hero: 'experimenter' },
+        { text: 'Объяснять другим, как я решил задачу', hero: 'storyteller' },
+        { text: 'Считать, измерять, строить — применять в жизни', hero: 'builder' }
+      ]
+    },
+    {
+      text: 'Когда ты видишь новую задачу, ты обычно:',
+      options: [
+        { text: 'Ищу, на что она похожа из того, что я уже знаю', hero: 'detective' },
+        { text: 'Рисую схему или картинку, чтобы понять условие', hero: 'artist' },
+        { text: 'Делаю список шагов, что за чем делать', hero: 'strategist' },
+        { text: 'Начинаю пробовать разные варианты, даже если ошибусь', hero: 'experimenter' },
+        { text: 'Придумываю историю с героями, чтобы задача стала понятнее', hero: 'storyteller' },
+        { text: 'Думаю, где это может пригодиться в жизни', hero: 'builder' }
+      ]
+    },
+    {
+      text: 'Какая фраза тебе ближе?',
+      options: [
+        { text: '«Всё имеет свою причину и закономерность»', hero: 'detective' },
+        { text: '«Красота — в симметрии и формах»', hero: 'artist' },
+        { text: '«Порядок и система — залог успеха»', hero: 'strategist' },
+        { text: '«Ошибка — это шаг к открытию»', hero: 'experimenter' },
+        { text: '«Понятно объяснить — половина решения»', hero: 'storyteller' },
+        { text: '«Математика — вокруг нас»', hero: 'builder' }
+      ]
+    },
+    {
+      text: 'Какой школьный предмет тебе больше всего нравится?',
+      options: [
+        { text: 'Информатика или логика', hero: 'detective' },
+        { text: 'Рисование или технология', hero: 'artist' },
+        { text: 'Физкультура или шахматы', hero: 'strategist' },
+        { text: 'Естествознание или окружающий мир', hero: 'experimenter' },
+        { text: 'Литература или история', hero: 'storyteller' },
+        { text: 'Труд или домоводство', hero: 'builder' }
+      ]
+    },
+    {
+      text: 'Что ты делаешь, когда задача не получается?',
+      options: [
+        { text: 'Ищу дополнительную информацию, подсказку', hero: 'detective' },
+        { text: 'Меняю подход, рисую по-другому', hero: 'artist' },
+        { text: 'Проверяю все шаги по порядку', hero: 'strategist' },
+        { text: 'Начинаю пробовать снова, но иначе', hero: 'experimenter' },
+        { text: 'Обсуждаю с кем-то, может быть, вместе поймём', hero: 'storyteller' },
+        { text: 'Ищу, где эта задача встречается в реальной жизни', hero: 'builder' }
+      ]
+    },
+    {
+      text: 'Какая игра тебе нравится больше?',
+      options: [
+        { text: 'Логические головоломки, судоку', hero: 'detective' },
+        { text: 'Игры с конструктором, лего', hero: 'builder' },
+        { text: 'Стратегии, шахматы', hero: 'strategist' },
+        { text: 'Эксперименты, опыты', hero: 'experimenter' },
+        { text: 'Игры с историями, квесты', hero: 'storyteller' },
+        { text: 'Игры на скорость и счёт', hero: 'builder' }
+      ]
+    },
+    {
+      text: 'Какая твоя самая сильная сторона?',
+      options: [
+        { text: 'Замечаю мелкие детали и связи', hero: 'detective' },
+        { text: 'Вижу красоту и гармонию', hero: 'artist' },
+        { text: 'Умею планировать и не отвлекаться', hero: 'strategist' },
+        { text: 'Не боюсь ошибаться и пробовать новое', hero: 'experimenter' },
+        { text: 'Хорошо объясняю другим', hero: 'storyteller' },
+        { text: 'Люблю делать что-то руками', hero: 'builder' }
+      ]
+    },
+    {
+      text: 'Что тебе важнее всего в решении задачи?',
+      options: [
+        { text: 'Найти правильный ответ', hero: 'detective' },
+        { text: 'Понять, как устроена задача', hero: 'artist' },
+        { text: 'Придумать свой способ решения', hero: 'experimenter' },
+        { text: 'Объяснить решение другим', hero: 'storyteller' },
+        { text: 'Увидеть, где это может пригодиться', hero: 'builder' }
+      ]
+    },
+    {
+      text: 'Какая эмоция у тебя чаще всего возникает при решении сложной задачи?',
+      options: [
+        { text: 'Любопытство: «А что там внутри?»', hero: 'detective' },
+        { text: 'Вдохновение: «Как красиво!»', hero: 'artist' },
+        { text: 'Уверенность: «Я знаю план!»', hero: 'strategist' },
+        { text: 'Азарт: «Сейчас я это сломаю и починю!»', hero: 'experimenter' },
+        { text: 'Теплота: «Я расскажу это другу»', hero: 'storyteller' },
+        { text: 'Практичность: «Как это поможет мне?»', hero: 'builder' }
+      ]
+    },
+    {
+      text: 'Если бы ты мог придумать новый математический символ, что бы он означал?',
+      options: [
+        { text: 'Секретную связь между числами', hero: 'detective' },
+        { text: 'Красивую форму или узор', hero: 'artist' },
+        { text: 'Команду для выполнения алгоритма', hero: 'strategist' },
+        { text: 'Приглашение к эксперименту', hero: 'experimenter' },
+        { text: 'Знак вопроса, который превращается в ответ', hero: 'storyteller' },
+        { text: 'Инструмент для измерения', hero: 'builder' }
+      ]
+    }
+  ];
+
+  // ============================================================
+  //  ЛОГИКА ТЕСТА
+  // ============================================================
+
+  let currentQuestion = 0;
+  const answers = new Array(questions.length).fill(null);
+
+  const container = document.getElementById('questionsContainer');
+  const progressBar = document.getElementById('progressBar');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const stepIndicator = document.getElementById('stepIndicator');
+  const resultCard = document.getElementById('resultCard');
+  const resultContent = document.getElementById('resultContent');
+  const restartBtn = document.getElementById('restartBtn');
+
+  // ----- Отрисовка вопроса -----
+  function renderQuestion(index) {
+    const q = questions[index];
+    const selectedHero = answers[index];
+
+    let html = `
+      <div class="question-card active">
+        <div class="question-number">ВОПРОС ${index+1} / ${questions.length}</div>
+        <div class="question-text">${q.text}</div>
+        <div class="options">
+    `;
+
+    q.options.forEach((opt) => {
+      const hero = heroes[opt.hero] || { emoji: '❓' };
+      const isSelected = (selectedHero === opt.hero);
+      html += `
+        <button class="option-btn ${isSelected ? 'selected' : ''}" data-hero="${opt.hero}">
+          <span class="emoji">${hero.emoji}</span>
+          <span>${opt.text}</span>
+        </button>
+      `;
+    });
+
+    html += `</div></div>`;
+    container.innerHTML = html;
+
+    // Обработчики на варианты ответов
+    document.querySelectorAll('.option-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        const heroId = this.dataset.hero;
+        document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+        this.classList.add('selected');
+        answers[currentQuestion] = heroId;
+        updateProgress();
+        nextBtn.disabled = false;
+      });
+    });
+
+    // Навигация
+    prevBtn.disabled = (index === 0);
+    stepIndicator.textContent = `${index+1} / ${questions.length}`;
+    nextBtn.textContent = (index === questions.length - 1) ? '🎉 Узнать результат' : 'Далее →';
+    nextBtn.disabled = (answers[index] === null);
+
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const answered = answers.filter(a => a !== null).length;
+    progressBar.style.width = (answered / questions.length * 100) + '%';
+  }
+
+  // ----- Навигация -----
+  function goToQuestion(index) {
+    if (index < 0 || index >= questions.length) return;
+    currentQuestion = index;
+    renderQuestion(index);
+  }
+
+  function nextStep() {
+    if (currentQuestion === questions.length - 1) {
+      showResult();
+      return;
+    }
+    if (answers[currentQuestion] === null) return;
+    goToQuestion(currentQuestion + 1);
+  }
+
+  function prevStep() {
+    if (currentQuestion > 0) goToQuestion(currentQuestion - 1);
+  }
+
+  // ----- Результат -----
+  function showResult() {
+    const counts = {};
+    for (const id in heroes) counts[id] = 0;
+    answers.forEach(ans => { if (ans) counts[ans] = (counts[ans] || 0) + 1; });
+
+    let maxCount = 0;
+    let winnerId = null;
+    for (const id in counts) {
+      if (counts[id] > maxCount) {
+        maxCount = counts[id];
+        winnerId = id;
+      }
+    }
+
+    const winners = Object.keys(counts).filter(id => counts[id] === maxCount);
+    let hero;
+    if (winners.length > 1) {
+      hero = flexibleHero;
+    } else {
+      hero = heroes[winnerId] || heroes.detective;
+    }
+
+    // Скрываем вопросы и навигацию
+    document.getElementById('questionsContainer').style.display = 'none';
+    document.getElementById('navRow').style.display = 'none';
+    resultCard.classList.add('show');
+
+    resultContent.innerHTML = `
+      <div class="hero-badge" style="background:${hero.color};">Твой стиль</div>
+      <span class="hero-emoji-big">${hero.emoji}</span>
+      <div class="hero-name" style="color:${hero.color};">${hero.name}</div>
+      <div class="hero-motto">${hero.motto}</div>
+      <div class="hero-description">${hero.description}</div>
+      <div class="hero-superpower" style="background:${hero.color};color:#fff;">⭐ ${hero.superpower}</div>
+      <div class="hero-advice"><strong>💡 Совет:</strong> ${hero.advice}</div>
+    `;
+  }
+
+  // ----- Перезапуск -----
+  function restartTest() {
+    currentQuestion = 0;
+    for (let i = 0; i < answers.length; i++) answers[i] = null;
+    resultCard.classList.remove('show');
+    document.getElementById('questionsContainer').style.display = 'block';
+    document.getElementById('navRow').style.display = 'flex';
+    progressBar.style.width = '0%';
+    renderQuestion(0);
+    nextBtn.disabled = true;
+  }
+
+  // ============================================================
+  //  ИНИЦИАЛИЗАЦИЯ
+  // ============================================================
+
+  document.addEventListener('DOMContentLoaded', function() {
+    renderQuestion(0);
+    nextBtn.disabled = true;
+    prevBtn.addEventListener('click', prevStep);
+    nextBtn.addEventListener('click', nextStep);
+    restartBtn.addEventListener('click', restartTest);
+  });
+</script>
+
+</body>
+</html>
